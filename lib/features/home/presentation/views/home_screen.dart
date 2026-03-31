@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:safeher/core/theme/app_colors.dart';
+import 'package:safeher/features/reviews/presentation/views/submit_review_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -51,6 +52,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _buildActionCard(
+              context: context,
               icon: Icons.directions_walk_rounded,
               title: 'Find Safe Route',
               subtitle: 'Navigate with real-time safety metrics',
@@ -58,6 +60,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _buildActionCard(
+              context: context,
               icon: Icons.forum_rounded,
               title: 'View Community Safety Reports',
               subtitle: 'Check recent alerts in your area',
@@ -65,10 +68,14 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _buildActionCard(
+              context: context,
               icon: Icons.rate_review_rounded,
               title: 'Submit Safety Review',
               subtitle: 'Help others by reporting road conditions',
               iconColor: Colors.blueGrey,
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const SubmitReviewScreen()));
+              },
             ),
             const SizedBox(height: 80), // Padding to avoid being hidden behind bottom navigation FAB
           ],
@@ -199,7 +206,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionCard({required IconData icon, required String title, required String subtitle, required Color iconColor}) {
+  Widget _buildActionCard({required BuildContext context, required IconData icon, required String title, required String subtitle, required Color iconColor, VoidCallback? onTap}) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -216,7 +223,7 @@ class HomeScreen extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () {},
+          onTap: onTap ?? () {},
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Row(

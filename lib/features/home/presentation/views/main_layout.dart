@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:safeher/core/theme/app_colors.dart';
 import 'package:safeher/features/home/presentation/views/home_screen.dart';
+import 'package:safeher/features/map/presentation/views/map_screen.dart';
+import 'package:safeher/features/reviews/presentation/views/community_feed_screen.dart';
+import 'package:safeher/features/profile/presentation/views/profile_screen.dart';
+import 'package:safeher/features/sos/presentation/views/sos_screen.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -14,13 +18,13 @@ class _MainLayoutState extends State<MainLayout> {
 
   final List<Widget> _screens = [
     const HomeScreen(),
-    const Scaffold(body: Center(child: Text('Map View Placeholder'))),
-    const Scaffold(body: Center(child: Text('Community Placeholder'))),
-    const Scaffold(body: Center(child: Text('Profile Placeholder'))),
+    const MapScreen(),
+    const CommunityFeedScreen(),
+    const ProfileScreen(),
   ];
 
   void _onSosPressed() {
-    // SOS Activation Logic
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const SosScreen()));
   }
 
   @override

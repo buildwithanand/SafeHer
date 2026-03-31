@@ -43,6 +43,9 @@ dependencies:
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
   google_fonts: ^8.0.2
+  sensors_plus: ^7.0.0
+  record: ^6.2.0
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
