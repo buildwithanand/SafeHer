@@ -23,7 +23,7 @@ class SafeHerApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'SafeHer',
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.darkTheme,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );

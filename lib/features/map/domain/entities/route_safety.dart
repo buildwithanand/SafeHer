@@ -1,14 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
-
-enum SafetyLevel {
-  verySafe,
-  safe,
-  moderate,
-  risk,
-  highRisk,
-  critical,
-}
+import 'package:safeher/features/map/domain/entities/road_safety_entity.dart';
 
 class RouteSafetyDetails {
   final SafetyLevel level;

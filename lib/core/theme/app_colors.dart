@@ -3,36 +3,42 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Inspired by SafeHer Logo Gradient
-  static const Color primaryDark = Color(0xFF361F5B); // Deep purple top
-  static const Color primaryPink = Color(0xFFDE1E6E); // Vibrant pink bottom
-  
-  static const Color primary = primaryPink;
-  static const Color secondary = primaryDark;
-  
-  static const Color background = Color(0xFFF4F6F9); 
-  static const Color surface = Colors.white;
-  
-  static const Color textPrimary = Color(0xFF1E1E1E);
-  static const Color textSecondary = Color(0xFF757575);
-  static const Color textLight = Colors.white;
-  
-  static const Color error = Color(0xFFD32F2F);
-  static const Color success = Color(0xFF388E3C);
-  
-  // Custom SOS Red
-  static const Color sosRed = Color(0xFFE53935);
+  static const Color primary = Color(0xFF673AB7); // Deep Purple
+  static const Color primaryDark = Color(0xFF1E0A3C); // Dark Blue / Deep Purple Top
+  static const Color primaryBlack = Color(0xFF0D0218); // Almost black
 
-  // Logo gradient for backgrounds/headers
-  static const LinearGradient logoGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [primaryDark, primaryPink],
+  static const Color accent = Color(0xFFE91E63); // Pink / Magenta
+  static const Color accentVariant = Color(0xFFFF4081); // Lighter pink
+  
+  static const Color background = primaryBlack; 
+  static const Color surface = Colors.transparent;
+  
+  static const Color textPrimary = Colors.white;
+  static const Color textSecondary = Color(0xFFB0B0B0);
+  static const Color textDim = Color(0xFF757575);
+  
+  static const Color error = Color(0xFFFF5252);
+  static const Color success = Color(0xFF00E676);
+  
+  static const Color sosRed = Color(0xFFFF1744);
+  static const Color sosGlow = Color(0x66FF1744);
+
+  // Logo gradient for backgrounds/headers (Deep purple → dark blue → black)
+  static const LinearGradient backgroundGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      primaryDark,
+      Color(0xFF100B29),
+      primaryBlack,
+    ],
   );
   
-  static const LinearGradient logoGradientHorizontal = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: [primaryDark, primaryPink],
-  );
+  // Safe routes map colors
+  static const Color routeVerySafe = Color(0xFF00E676);
+  static const Color routeSafe = Color(0xFF76FF03);
+  static const Color routeModerate = Color(0xFFFFEA00);
+  static const Color routeRisk = Color(0xFFFF9100);
+  static const Color routeDangerous = Color(0xFFFF3D00);
+  static const Color routeCritical = Color(0xFFD50000);
 }

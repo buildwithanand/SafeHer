@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safeher/core/theme/app_colors.dart';
 import 'package:safeher/features/map/domain/entities/route_safety.dart';
+import '../controllers/map_safety_providers.dart';
+import '../widgets/safety_legend_widget.dart';
+import '../widgets/route_safety_overlay.dart';
 
-class MapScreen extends StatefulWidget {
+class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
   @override
-  State<MapScreen> createState() => _MapScreenState();
+  ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends State<MapScreen> {
+class _MapScreenState extends ConsumerState<MapScreen> {
   final MapController _mapController = MapController();
   
-  // Simulated initial location (New Delhi)
-  final LatLng _currentLocation = const LatLng(28.6139, 77.2090);
-  final LatLng _destination = const LatLng(28.5355, 77.2410);
+  // Simulated initial location (Bangalore)
+  final LatLng _currentLocation = const LatLng(12.9784, 77.6408); // Indiranagar
+  final LatLng _destination = const LatLng(12.9719, 77.6010); // MG Road
 
   // Simulated active zones
   final List<CircleMarker> _safetyZones = [
     // Safe Zone (Green) - High Community Trust
     CircleMarker(
-      point: const LatLng(28.5900, 77.2200),
+      point: const LatLng(12.9780, 77.6350),
       color: Colors.green.withOpacity(0.2),
       borderColor: Colors.green.withOpacity(0.5),
       borderStrokeWidth: 2,
@@ -31,7 +35,7 @@ class _MapScreenState extends State<MapScreen> {
     ),
     // Danger Zone (Red) - Recent SOS incidents
     CircleMarker(
-      point: const LatLng(28.5600, 77.2300),
+      point: const LatLng(12.9740, 77.6200),
       color: Colors.red.withOpacity(0.2),
       borderColor: Colors.red.withOpacity(0.5),
       borderStrokeWidth: 2,
@@ -57,11 +61,11 @@ class _MapScreenState extends State<MapScreen> {
       crowdDensity: 'Low',
     ),
     coordinates: [
-      LatLng(28.6139, 77.2090),
-      LatLng(28.5800, 77.2200),
-      LatLng(28.5600, 77.2300), // Through danger zone
-      LatLng(28.5500, 77.2350),
-      LatLng(28.5355, 77.2410),
+      LatLng(12.9784, 77.6408),
+      LatLng(12.9760, 77.6300),
+      LatLng(12.9740, 77.6200), // Through danger zone
+      LatLng(12.9730, 77.6100),
+      LatLng(12.9719, 77.6010),
     ],
   );
 
@@ -81,11 +85,11 @@ class _MapScreenState extends State<MapScreen> {
       crowdDensity: 'Moderate',
     ),
     coordinates: [
-      LatLng(28.6139, 77.2090),
-      LatLng(28.6000, 77.2100),
-      LatLng(28.5900, 77.2200), // Through safe zone
-      LatLng(28.5700, 77.2500), // Skirts Danger
-      LatLng(28.5355, 77.2410),
+      LatLng(12.9784, 77.6408),
+      LatLng(12.9800, 77.6380),
+      LatLng(12.9780, 77.6350), // Through safe zone
+      LatLng(12.9750, 77.6250), // Skirts Danger
+      LatLng(12.9719, 77.6010),
     ],
   );
 
@@ -98,6 +102,10 @@ class _MapScreenState extends State<MapScreen> {
     // Simulate fetching routes
     _availableRoutes = [_routeSafe, _routeFast];
     _selectedRoute = _routeSafe; // Default to recommended
+    
+    // Fetch MVP safety score data for the region (e.g. Indiranagar, Bangalore)
+    Future.microtask(() => ref.read(mapSafetyControllerProvider.notifier)
+      .fetchSafetyDataForRegion(12.9784, 77.6408, 1.5));
   }
 
   void _onRouteTapped(SafeRoute route) {
@@ -108,6 +116,8 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final safetyDataState = ref.watch(mapSafetyControllerProvider);
+
     return Scaffold(
       body: Stack(
         children: [
@@ -128,6 +138,8 @@ class _MapScreenState extends State<MapScreen> {
                 // Optional: For dark mode map rendering we'd invert tiles
               ),
               CircleLayer(circles: _safetyZones),
+              if (safetyDataState is AsyncData && safetyDataState.value!.isNotEmpty)
+                RouteSafetyOverlay(roadSafetyData: safetyDataState.value!),
               PolylineLayer(
                 polylines: _availableRoutes.map((route) {
                   final isSelected = _selectedRoute?.id == route.id;
@@ -169,10 +181,10 @@ class _MapScreenState extends State<MapScreen> {
           ),
 
           // 3. Safety Legend Overlay
-          Positioned(
+          const Positioned(
             top: 140,
             right: 16,
-            child: _buildLegend(),
+            child: SafetyLegendWidget(),
           ),
 
           // 4. Bottom Route Details Panel
@@ -234,7 +246,7 @@ class _MapScreenState extends State<MapScreen> {
                 const Icon(Icons.location_on, color: AppColors.primaryPink, size: 20),
                 const SizedBox(width: 12),
                 const Expanded(
-                  child: Text('South Extension II, Delhi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: Text('Indiranagar, Bangalore', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
                 Icon(Icons.close, color: Colors.grey.shade400, size: 20),
               ],

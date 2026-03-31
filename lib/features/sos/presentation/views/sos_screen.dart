@@ -1,259 +1,190 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:safeher/core/theme/app_colors.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:safeher/features/sos/data/services/sos_call_service.dart';
-import 'package:safeher/features/sos/data/services/sensor_detection_service.dart';
-import 'package:safeher/features/sos/domain/entities/emergency_contact.dart';
+import 'package:safeher/core/widgets/glass_card.dart';
+import 'package:safeher/core/widgets/glass_button.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lottie/lottie.dart';
 
-class SosScreen extends StatefulWidget {
-  const SosScreen({super.key});
+class SOSScreen extends StatefulWidget {
+  const SOSScreen({super.key});
 
   @override
-  State<SosScreen> createState() => _SosScreenState();
+  State<SOSScreen> createState() => _SOSScreenState();
 }
 
-class _SosScreenState extends State<SosScreen> {
-  final SosCallService _callService = SosCallService();
-  final SensorDetectionService _sensorService = SensorDetectionService();
-  
+class _SOSScreenState extends State<SOSScreen> {
   bool _isSosActive = false;
-  double _sliderValue = 0.0;
 
-  final List<EmergencyContact> _contacts = const [
-    EmergencyContact(contactId: '1', name: 'Mom', phoneNumber: '555-0199', relationship: 'Family'),
-    EmergencyContact(contactId: '2', name: 'Brother', phoneNumber: '555-0102', relationship: 'Family'),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    // Activate background hardware monitoring strictly on SOS entry or app background
-    _sensorService.startMonitoring(onSosTriggered: _triggerSosEvent);
-  }
-
-  @override
-  void dispose() {
-    _sensorService.stopMonitoring();
-    super.dispose();
-  }
-
-  void _triggerSosEvent() async {
-    if (_isSosActive) return;
-
-    setState(() => _isSosActive = true);
-
-    // Mock Location
-    const currentLocation = LatLng(28.6139, 77.2090);
-
-    // Fire all messaging / calling pipelines
-    await _callService.executeEmergencyProtocol(
-      currentLocation: currentLocation,
-      contacts: _contacts,
-      userName: 'Aman Anand',
-    );
-    
-    // UI Feedback
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('EMERGENCY PROTOCOL ACTIVATED. Police Dialing & Location Broadcasting.'),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _cancelSosEvent() {
+  void _triggerSOS() {
     setState(() {
-      _isSosActive = false;
-      _sliderValue = 0.0;
+      _isSosActive = true;
     });
-    // In production: send "Resolved False Alarm" to backend & text contacts.
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _isSosActive ? Colors.red.shade900 : AppColors.background,
-      appBar: AppBar(
-        title: Text('Emergency System', style: TextStyle(color: _isSosActive ? Colors.white : AppColors.primaryDark)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: _isSosActive ? Colors.white : AppColors.primaryDark),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Dynamic Status
-              _buildStatusIndicator(),
-              const SizedBox(height: 48),
-
-              // Giant Interactive Manual Trigger
-               _isSosActive 
-                  ? _buildCancelAction() 
-                  : _buildManualTrigger(),
-
-              const SizedBox(height: 64),
-
-              // Active Emergency Contacts List
-              Text(
-                 'Monitored Contacts', 
-                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _isSosActive ? Colors.white70 : AppColors.primaryDark),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: _contacts.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final contact = _contacts[index];
-                    return _buildContactCard(contact);
-                  },
-                ),
-              )
-            ],
+      body: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: _isSosActive
+                ? [const Color(0xFF5D0E0E), const Color(0xFF1E0707)]
+                : [AppColors.primaryDark, AppColors.primaryBlack],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildStatusIndicator() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      decoration: BoxDecoration(
-        color: _isSosActive ? Colors.red.shade700 : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10)],
-      ),
-      child: Column(
-        children: [
-          Icon(
-            _isSosActive ? Icons.warning_amber_rounded : Icons.sensors_rounded, 
-            size: 48, 
-            color: _isSosActive ? Colors.white : Colors.green,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _isSosActive ? 'SOS PIPELINE ACTIVE' : 'Background Sensors Active',
-            style: TextStyle(
-               fontWeight: FontWeight.bold, 
-               fontSize: 20,
-               color: _isSosActive ? Colors.white : AppColors.primaryDark,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _isSosActive ? 'Broadcasting audio, texting contacts, dialing 9928616047...' : 'Monitoring accelerometer for abnormal jerks...',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14, 
-              color: _isSosActive ? Colors.white70 : Colors.grey.shade600,
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildManualTrigger() {
-    return Column(
-      children: [
-        // Pulsing massive SOS button
-        GestureDetector(
-          onTap: () {
-            // Optional: directly tap or advise slider
-          },
-          onPanUpdate: (details) {
-            setState(() {
-               _sliderValue += details.delta.dx / 200;
-               if (_sliderValue > 1.0) _sliderValue = 1.0;
-               if (_sliderValue < 0.0) _sliderValue = 0.0;
-            });
-          },
-          onPanEnd: (details) {
-            if (_sliderValue >= 0.8) {
-               _triggerSosEvent(); // Threshold met
-            } else {
-               setState(() => _sliderValue = 0.0); // Snap back
-            }
-          },
-          child: Stack(
-            alignment: Alignment.center,
+        child: SafeArea(
+          child: Column(
             children: [
-              Container(
-                height: 80,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(40),
-                ),
-              ),
-              // Slide Track
-              Positioned(
-                left: 16,
-                right: 16,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SizedBox(), // Spacer
-                    Text('SLIDE TO TRIGGER SOS', style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-                    const Icon(Icons.double_arrow, color: Colors.grey),
+                    IconButton(
+                      onPressed: () => context.pop(),
+                      icon: const Icon(LucideIcons.chevronLeft, color: Colors.white, size: 30),
+                    ),
+                    const Text('EMERGENCY SOS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 2)),
+                    const SizedBox(width: 48), // Spacer
                   ],
                 ),
               ),
-              // Slider Knob
-              Positioned(
-                left: _sliderValue * (MediaQuery.of(context).size.width - 48 - 80),
-                child: Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: AppColors.sosRed,
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: AppColors.sosRed.withOpacity(0.5), blurRadius: 15, spreadRadius: 5)],
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.sos_rounded, color: Colors.white, size: 36),
+              const Spacer(),
+              
+              if (!_isSosActive) ...[
+                const Text(
+                  'Long press to trigger emergency alert',
+                  style: TextStyle(color: Colors.white54, fontSize: 16),
+                ).animate().fadeIn(),
+                const SizedBox(height: 40),
+                
+                GestureDetector(
+                  onLongPress: _triggerSOS,
+                  child: Container(
+                    width: 280,
+                    height: 280,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.sosRed.withOpacity(0.35),
+                          blurRadius: 100,
+                          spreadRadius: 20,
+                        ),
+                      ],
+                    ),
+                    child: GlassCard(
+                      borderRadius: 140,
+                      blur: 40,
+                      opacity: 0.25,
+                      border: Border.all(color: AppColors.sosRed.withOpacity(0.4), width: 4),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(LucideIcons.shieldAlert, size: 80, color: Colors.white),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'SOS',
+                              style: TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w900, letterSpacing: 4),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ).animate(onPlay: (ctrl) => ctrl.repeat(reverse: true))
+                  .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.05, 1.05), duration: 2.s, curve: Curves.easeInOut),
+                ),
+                const Spacer(),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 40),
+                  child: Text(
+                    'Triggering SOS will alert your emergency contacts and share your live location.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white38, fontSize: 13),
                   ),
                 ),
-              )
+                const SizedBox(height: 100),
+              ] else ...[
+                // SOS ACTIVE MODE
+                const Spacer(),
+                const Icon(LucideIcons.alertTriangle, size: 60, color: AppColors.sosRed)
+                    .animate(onPlay: (ctrl) => ctrl.repeat(reverse: true))
+                    .shake(duration: 500.ms),
+                const SizedBox(height: 30),
+                const Text(
+                  'SOS SIGNAL ACTIVE',
+                  style: TextStyle(color: AppColors.sosRed, fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 2),
+                ),
+                const Spacer(),
+                
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      _SosStatusRow(icon: LucideIcons.mail, label: 'Sending SMS Alert...', active: true),
+                      _SosStatusRow(icon: LucideIcons.mapPin, label: 'Sharing Live Location...', active: true, delay: 1.s),
+                      _SosStatusRow(icon: LucideIcons.mic, label: 'Recording Surroundings...', active: true, delay: 2.s),
+                      _SosStatusRow(icon: LucideIcons.phoneCall, label: 'Calling Police (112)...', active: false, delay: 3.s),
+                    ],
+                  ),
+                ),
+                
+                const Spacer(),
+                
+                GlassButton(
+                  onPressed: () => setState(() => _isSosActive = false),
+                  baseColor: Colors.white10,
+                  child: const Text('CANCEL SOS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 60),
+              ],
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildCancelAction() {
-    return ElevatedButton(
-      onPressed: _cancelSosEvent,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.red.shade900,
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-      child: const Text('CANCEL FALSE ALARM', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, letterSpacing: 1.5)),
-    );
-  }
-
-  Widget _buildContactCard(EmergencyContact contact) {
-    return Card(
-      elevation: 0,
-      color: _isSosActive ? Colors.red.shade800 : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: _isSosActive ? Colors.white24 : Colors.grey.shade200)),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: _isSosActive ? Colors.white24 : AppColors.primaryPink.withOpacity(0.1),
-          child: Icon(Icons.person, color: _isSosActive ? Colors.white : AppColors.primaryPink),
-        ),
-        title: Text(contact.name, style: TextStyle(fontWeight: FontWeight.bold, color: _isSosActive ? Colors.white : AppColors.textPrimary)),
-        subtitle: Text(contact.phoneNumber, style: TextStyle(color: _isSosActive ? Colors.white70 : Colors.grey)),
-        trailing: Icon(Icons.phone_in_talk, color: _isSosActive ? Colors.white : Colors.green),
       ),
     );
+  }
+}
+
+class _SosStatusRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final Duration delay;
+
+  const _SosStatusRow({required this.icon, required this.label, required this.active, this.delay = Duration.zero});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white70, size: 20),
+          const SizedBox(width: 15),
+          Expanded(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 14))),
+          if (active)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.sosRed),
+            )
+          else
+            const Icon(LucideIcons.checkCircle, color: Colors.green, size: 20),
+        ],
+      ),
+    ).animate().fadeIn(delay: delay).slideX(begin: 0.1, end: 0);
   }
 }

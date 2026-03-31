@@ -1,263 +1,207 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:safeher/core/theme/app_colors.dart';
-import 'package:safeher/features/reviews/presentation/views/submit_review_screen.dart';
+import 'package:safeher/core/widgets/glass_card.dart';
+import 'package:safeher/core/widgets/glass_button.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final MapController _mapController = MapController();
+  final LatLng _initialCenter = const LatLng(12.9716, 77.5946); // Bangalore
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: const Text(
-          'SafeHer',
-          style: TextStyle(
-            color: AppColors.primaryDark,
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-            letterSpacing: -0.5,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: AppColors.primaryDark),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.account_circle_outlined, color: AppColors.primaryDark),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildSafetyStatusPanel(),
-            const SizedBox(height: 24),
-            _buildMapPreview(),
-            const SizedBox(height: 24),
-            const Text(
-              'Quick Actions',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryDark,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildActionCard(
-              context: context,
-              icon: Icons.directions_walk_rounded,
-              title: 'Find Safe Route',
-              subtitle: 'Navigate with real-time safety metrics',
-              iconColor: AppColors.primaryDark,
-            ),
-            const SizedBox(height: 12),
-            _buildActionCard(
-              context: context,
-              icon: Icons.forum_rounded,
-              title: 'View Community Safety Reports',
-              subtitle: 'Check recent alerts in your area',
-              iconColor: AppColors.primaryPink,
-            ),
-            const SizedBox(height: 12),
-            _buildActionCard(
-              context: context,
-              icon: Icons.rate_review_rounded,
-              title: 'Submit Safety Review',
-              subtitle: 'Help others by reporting road conditions',
-              iconColor: Colors.blueGrey,
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const SubmitReviewScreen()));
-              },
-            ),
-            const SizedBox(height: 80), // Padding to avoid being hidden behind bottom navigation FAB
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSafetyStatusPanel() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: AppColors.logoGradientHorizontal,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryPink.withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      extendBodyBehindAppBar: true,
+      extendBody: true,
+      body: Stack(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Current Status',
-                style: TextStyle(color: Colors.white70, fontSize: 14),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text('New Delhi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-              )
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Row(
-            children: [
-              Icon(Icons.shield_rounded, color: Colors.white, size: 32),
-              SizedBox(width: 12),
-              Text(
-                'Safe Area',
-                style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildStatusItem(Icons.people_alt_rounded, 'Moderate Crowd'),
-              _buildStatusItem(Icons.lightbulb_rounded, 'Well Lit'),
-              _buildStatusItem(Icons.warning_amber_rounded, '0 Alerts'),
-            ],
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusItem(IconData icon, String label) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.white70, size: 16),
-        const SizedBox(width: 6),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500)),
-      ],
-    );
-  }
-
-  Widget _buildMapPreview() {
-    return Container(
-      height: 200,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Placeholder Map Image
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.network(
-                'https://static.wixstatic.com/media/76cc01_ded6d6f966154b57b77741cb33ed1051~mv2.png/v1/fill/w_1000,h_667,al_c,usm_0.66_1.00_0.01/76cc01_ded6d6f966154b57b77741cb33ed1051~mv2.png',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: Colors.grey[200],
-                  child: const Center(child: Icon(Icons.map_rounded, size: 50, color: Colors.grey)),
-                ),
-              ),
+          // OpenStreetMap
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _initialCenter,
+              initialZoom: 15.0,
             ),
-          ),
-          // Action button
-          Positioned(
-            bottom: 16,
-            left: 16,
-            right: 16,
-            child: ElevatedButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.navigation_rounded),
-              label: const Text('Start Safe Navigation'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryDark,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                elevation: 4,
+            children: [
+              TileLayer(
+                urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+                subdomains: const ['a', 'b', 'c', 'd'],
               ),
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActionCard({required BuildContext context, required IconData icon, required String title, required String subtitle, required Color iconColor, VoidCallback? onTap}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap ?? () {},
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: iconColor.withOpacity(0.1),
-                    shape: BoxShape.circle,
+              PolylineLayer(
+                polylines: [
+                  Polyline(
+                    points: [
+                      _initialCenter,
+                      LatLng(_initialCenter.latitude + 0.005, _initialCenter.longitude + 0.005),
+                    ],
+                    color: AppColors.routeVerySafe,
+                    strokeWidth: 5,
+                    isDotted: false,
                   ),
-                  child: Icon(icon, color: iconColor),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textPrimary),
+                ],
+              ),
+            ],
+          ),
+
+          // Top glass bar: Search destination
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: GlassCard(
+                height: 60,
+                blur: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    const Icon(LucideIcons.search, color: Colors.white70),
+                    const SizedBox(width: 15),
+                    const Expanded(
+                      child: Text(
+                        'Where to, SafeHer?',
+                        style: TextStyle(color: Colors.white, fontSize: 16),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                    const VerticalDivider(color: Colors.white24, indent: 15, endIndent: 15),
+                    IconButton(
+                      icon: const Icon(LucideIcons.mic, color: AppColors.accent),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ).animate().fadeIn(duration: 800.ms).moveY(begin: -20, end: 0),
+            ),
+          ),
+
+          // Floating panel for safe routes/safety rating
+          Positioned(
+            top: 140,
+            left: 20,
+            right: 20,
+            child: GlassCard(
+              padding: const EdgeInsets.all(16),
+              blur: 15,
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.routeVerySafe.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(LucideIcons.shieldCheck, color: AppColors.routeVerySafe),
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Safe Route Found', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                        Text('85% Safety Rating', style: TextStyle(color: AppColors.routeVerySafe, fontWeight: FontWeight.w600, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(LucideIcons.chevronRight, color: Colors.white54),
+                ],
+              ),
+            ).animate().fadeIn(delay: 500.ms).moveX(begin: -20, end: 0),
+          ),
+
+          // Quick actions panel
+          Positioned(
+            bottom: 40,
+            left: 20,
+            right: 20,
+            child: GlassCard(
+              padding: const EdgeInsets.all(20),
+              blur: 25,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _QuickAction(
+                        icon: LucideIcons.navigation2,
+                        label: 'Navigate',
+                        onTap: () => context.push('/safety-detail'),
+                      ),
+                      _QuickAction(
+                        icon: LucideIcons.alertTriangle,
+                        label: 'SOS',
+                        color: AppColors.sosRed,
+                        onTap: () => context.push('/sos'),
+                      ),
+                      _QuickAction(
+                        icon: LucideIcons.star,
+                        label: 'Reviews',
+                        onTap: () => context.push('/route-review'),
+                      ),
+                      _QuickAction(
+                        icon: LucideIcons.info,
+                        label: 'Profile',
+                        onTap: () => context.push('/profile'),
                       ),
                     ],
                   ),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: Colors.grey),
-              ],
-            ),
+                  const SizedBox(height: 20),
+                  GlassButton(
+                    baseColor: AppColors.accent,
+                    onPressed: () {},
+                    child: const Text('Start Safe Journey', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ).animate().fadeIn(delay: 800.ms).moveY(begin: 50, end: 0),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color? color;
+  final VoidCallback onTap;
+
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: (color ?? Colors.white).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color ?? Colors.white, size: 24),
+          ),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        ],
       ),
     );
   }
